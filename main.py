@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'mysecretkey123'
@@ -20,10 +21,16 @@ def index():
     if request.method == "POST":
         first_name = request.form["first_name"]
         last_name = request.form["last_name"]
-        date = request.form["date"]
+        email = request.form["email"]
+        date = request.form["date"] # "2024-1-1"
+        date_obj = datetime.strptime(date, "%Y-%m-%d")
         occupation = request.form["occupation"]
 
-        form =  Form(first_name=first_name, last_name=last_name, date=date, occupation=occupation)
+        # Send data to the database
+        form =  Form(first_name=first_name, last_name=last_name,email=email, date=date_obj, occupation=occupation)
+        db.session.add(form)
+        db.session.commit()
+
     return render_template("index.html")
 
 if __name__ == '__main__':
